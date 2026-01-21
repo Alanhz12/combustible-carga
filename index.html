@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>San Formerio - Control de Combustible</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<!-- En la sección <head> o antes de tu script.js -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <!-- Navbar Lateral -->
+    <nav class="navbar">
+        <div class="navbar-header">
+            <div class="logo">
+                <h1><i class="fas fa-gas-pump"></i> San Formerio</h1>
+                <p>Sistema de Combustible</p>
+            </div>
+            <button class="navbar-toggle" id="navbarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <ul class="navbar-menu">
+            <li class="active"><a href="#inicio"><i class="fas fa-home"></i> <span>Inicio</span></a></li>
+            <li><a href="#nuevo-vale"><i class="fas fa-file-alt"></i> <span>Nuevo Vale</span></a></li>
+            <li><a href="#vales"><i class="fas fa-list"></i> <span>Ver Vales</span></a></li>
+            <li><a href="#reportes"><i class="fas fa-chart-bar"></i> <span>Reportes</span></a></li>
+            <li><a href="#vehiculos"><i class="fas fa-truck"></i> <span>Vehículos</span></a></li>
+            <li><a href="#chacras"><i class="fas fa-tractor"></i> <span>Chacras</span></a></li>
+            <li><a href="#conductores"><i class="fas fa-user"></i> <span>Conductores</span></a></li>
+            <li><a href="#configuracion"><i class="fas fa-cog"></i> <span>Configuración</span></a></li>
+        </ul>
+        
+        <div class="navbar-footer">
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="user-details">
+                    <p class="user-name">Administrador</p>
+                    <p class="user-role">Supervisor</p>
+                </div>
+            </div>
+            <button id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <main class="main-content">
+        <header class="page-header">
+            <h2 id="pageTitle">Inicio</h2>
+            <div class="header-actions">
+                <button id="printBtn" class="btn-primary"><i class="fas fa-print"></i> Imprimir</button>
+                <button id="exportBtn" class="btn-success"><i class="fas fa-file-excel"></i> Exportar Excel</button>
+                <div class="date-display">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span id="currentDate">Cargando fecha...</span>
+                </div>
+            </div>
+        </header>
+        
+        <div class="content-container">
+            <!-- Sección Inicio -->
+            <section id="inicio" class="page-section active">
+                <div class="welcome-section">
+                    <div class="welcome-card">
+                        <h3><i class="fas fa-gas-pump"></i> Sistema de Control de Combustible</h3>
+                        <p>Bienvenido al sistema de gestión de vales de combustible de San Formerio</p>
+                    </div>
+                    
+                    <div class="stats-container">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalVales">0</h3>
+                                <p>Vales Generados</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalVehiculos">0</h3>
+                                <p>Vehículos Registrados</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-tractor"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalChacras">0</h3>
+                                <p>Chacras Registradas</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalLitros">0 L</h3>
+                                <p>Combustible Consumido</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-actions">
+                        <h3>Acciones Rápidas</h3>
+                        <div class="actions-grid">
+                            <a href="#nuevo-vale" class="action-card">
+                                <i class="fas fa-plus-circle"></i>
+                                <span>Nuevo Vale</span>
+                            </a>
+                            <a href="#vales" class="action-card">
+                                <i class="fas fa-list"></i>
+                                <span>Ver Vales</span>
+                            </a>
+                            <a href="#vehiculos" class="action-card">
+                                <i class="fas fa-truck"></i>
+                                <span>Gestionar Vehículos</span>
+                            </a>
+                            <a href="#chacras" class="action-card">
+                                <i class="fas fa-tractor"></i>
+                                <span>Gestionar Chacras</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Sección Nuevo Vale -->
+            <section id="nuevo-vale" class="page-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-file-alt"></i> Generar Nuevo Vale de Combustible</h3>
+                    <p>Complete el formulario para autorizar un nuevo vale de combustible</p>
+                </div>
+                
+                <form id="valeForm" class="form-container">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tipoCombustible"><i class="fas fa-gas-pump"></i> Tipo de Combustible *</label>
+                            <select id="tipoCombustible" required>
+                                <option value="">Seleccione un tipo</option>
+                                <option value="nafta">Nafta Super</option>
+                                <option value="diesel">Diesel</option>
+                                <option value="gasoil">Gasoil</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="destino"><i class="fas fa-map-marker-alt"></i> Destino *</label>
+                            <select id="destino" required>
+                                <option value="">Seleccione destino</option>
+                                <option value="vehiculo">Vehículo de la Empresa</option>
+                                <option value="chacra">Chacra / Campo</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group" id="vehiculoGroup">
+                            <label for="vehiculo"><i class="fas fa-truck"></i> Vehículo *</label>
+                            <select id="vehiculo">
+                                <option value="">Seleccione vehículo</option>
+                                <!-- Los vehículos se cargarán dinámicamente -->
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" id="chacraGroup" style="display: none;">
+                            <label for="chacra"><i class="fas fa-tractor"></i> Chacra / Campo *</label>
+                            <select id="chacra">
+                                <option value="">Seleccione chacra</option>
+                                <!-- Las chacras se cargarán dinámicamente -->
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contenedor"><i class="fas fa-container-storage"></i> Contenedor *</label>
+                            <select id="contenedor" required>
+                                <option value="">Seleccione contenedor</option>
+                                <option value="tanque">Tanque del Vehículo</option>
+                                <option value="bidon">Bidón / Tambor</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cantidad"><i class="fas fa-weight"></i> Cantidad (Litros) *</label>
+                            <input type="number" id="cantidad" step="0.1" min="1" max="500" required placeholder="Ej: 50.5">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="conductor"><i class="fas fa-user"></i> Conductor / Responsable *</label>
+                            <select id="conductor" required>
+                                <option value="">Seleccione conductor</option>
+                                <!-- Los conductores se cargarán dinámicamente -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fecha"><i class="fas fa-calendar-alt"></i> Fecha *</label>
+                            <input type="date" id="fecha" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="observaciones"><i class="fas fa-sticky-note"></i> Observaciones</label>
+                            <textarea id="observaciones" rows="2" placeholder="Observaciones adicionales"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Guardar e Imprimir Vale
+                        </button>
+                        <button type="reset" class="btn-outline">
+                            <i class="fas fa-redo"></i> Limpiar Formulario
+                        </button>
+                    </div>
+                </form>
+            </section>
+            
+            <!-- Sección Ver Vales -->
+            <section id="vales" class="page-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-list"></i> Vales de Combustible Registrados</h3>
+                    <p>Lista completa de vales generados en el sistema</p>
+                </div>
+                
+                <div class="filters-container">
+                    <div class="filter-group">
+                        <label for="filterFecha"><i class="fas fa-calendar"></i> Filtrar por Fecha:</label>
+                        <select id="filterFecha">
+                            <option value="all">Todos</option>
+                            <option value="today">Hoy</option>
+                            <option value="week">Esta semana</option>
+                            <option value="month">Este mes</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="filterDestino"><i class="fas fa-map-marker-alt"></i> Filtrar por Destino:</label>
+                        <select id="filterDestino">
+                            <option value="all">Todos</option>
+                            <option value="vehiculo">Vehículos</option>
+                            <option value="chacra">Chacras</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <button id="applyFilters" class="btn-primary">
+                            <i class="fas fa-filter"></i> Aplicar Filtros
+                        </button>
+                        <button id="clearFilters" class="btn-outline">
+                            <i class="fas fa-redo"></i> Limpiar
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table id="valesTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Fecha</th>
+                                <th>Destino</th>
+                                <th>Combustible</th>
+                                <th>Cantidad (L)</th>
+                                <th>Conductor</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="valesTableBody">
+                            <!-- Los vales se cargarán dinámicamente -->
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4"><strong>Total:</strong></td>
+                                <td id="totalLitrosTable">0 L</td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                
+                <div class="table-actions">
+                    <button id="exportTableBtn" class="btn-success">
+                        <i class="fas fa-file-excel"></i> Exportar a Excel
+                    </button>
+                    <button id="printTableBtn" class="btn-primary">
+                        <i class="fas fa-print"></i> Imprimir Listado
+                    </button>
+                </div>
+            </section>
+            
+            <!-- Sección Reportes -->
+            <section id="reportes" class="page-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-chart-bar"></i> Reportes y Estadísticas</h3>
+                    <p>Genere reportes mensuales, quincenales o personalizados de consumo de combustible</p>
+                </div>
+                
+                <div class="reports-controls">
+                    <div class="report-filter">
+                        <div class="form-group">
+                            <label for="reportType"><i class="fas fa-chart-line"></i> Tipo de Reporte</label>
+                            <select id="reportType">
+                                <option value="monthly">Mensual</option>
+                                <option value="biweekly">Quincenal</option>
+                                <option value="custom">Personalizado</option>
+                                <option value="vehiculo">Por Vehículo</option>
+                                <option value="chacra">Por Chacra</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="reportMonth">Mes</label>
+                                <input type="month" id="reportMonth" value="2023-11">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="reportStartDate">Fecha Inicio</label>
+                                <input type="date" id="reportStartDate">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="reportEndDate">Fecha Fin</label>
+                                <input type="date" id="reportEndDate">
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button id="generateReport" class="btn-primary">
+                                <i class="fas fa-chart-bar"></i> Generar Reporte
+                            </button>
+                            <button id="exportReport" class="btn-success">
+                                <i class="fas fa-file-excel"></i> Exportar Reporte
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="report-results">
+                    <div class="chart-container">
+                        <canvas id="consumptionChart"></canvas>
+                    </div>
+                    
+                    <div class="report-summary">
+                        <h4><i class="fas fa-clipboard-list"></i> Resumen del Reporte</h4>
+                        <div class="summary-grid">
+                            <div class="summary-card">
+                                <h5>Total Litros</h5>
+                                <p id="reportTotalLitros">0 L</p>
+                            </div>
+                            <div class="summary-card">
+                                <h5>Vales Generados</h5>
+                                <p id="reportTotalVales">0</p>
+                            </div>
+                            <div class="summary-card">
+                                <h5>Promedio por Vale</h5>
+                                <p id="reportPromedioVale">0 L</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="report-table-container">
+                        <h4><i class="fas fa-table"></i> Detalle del Reporte</h4>
+                        <table id="reportTable">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Destino</th>
+                                    <th>Combustible</th>
+                                    <th>Cantidad (L)</th>
+                                    <th>Conductor</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody">
+                                <!-- Los datos del reporte se cargarán dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Sección Vehículos -->
+            <section id="vehiculos" class="page-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-truck"></i> Gestión de Vehículos</h3>
+                    <p>Administre los vehículos de la empresa</p>
+                </div>
+                
+                <div class="management-container">
+                    <div class="management-actions">
+                        <button id="addVehicleBtn" class="btn-primary">
+                            <i class="fas fa-plus"></i> Agregar Vehículo
+                        </button>
+                        <button id="editVehicleBtn" class="btn-secondary" disabled>
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button id="deleteVehicleBtn" class="btn-danger" disabled>
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="vehiclesTable">
+                            <thead>
+                                <tr>
+                                    <th>Seleccionar</th>
+                                    <th>Patente</th>
+                                    <th>Marca/Modelo</th>
+                                    <th>Tipo</th>
+                                    <th>Combustible</th>
+                                    <th>Consumo Promedio (L/100km)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vehiclesTableBody">
+                                <!-- Los vehículos se cargarán dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Sección Chacras -->
+            <section id="chacras" class="page-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-tractor"></i> Gestión de Chacras</h3>
+                    <p>Administre las chacras de la empresa</p>
+                </div>
+                
+                <div class="management-container">
+                    <div class="management-actions">
+                        <button id="addChacraBtn" class="btn-primary">
+                            <i class="fas fa-plus"></i> Agregar Chacra
+                        </button>
+                        <button id="editChacraBtn" class="btn-secondary" disabled>
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button id="deleteChacraBtn" class="btn-danger" disabled>
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="chacrasTable">
+                            <thead>
+                                <tr>
+                                    <th>Seleccionar</th>
+                                    <th>Nombre</th>
+                                    <th>Ubicación</th>
+                                    <th>Responsable</th>
+                                    <th>Total Combustible</th>
+                                </tr>
+                            </thead>
+                            <tbody id="chacrasTableBody">
+                                <!-- Las chacras se cargarán dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Sección Conductores -->
+            <section id="conductores" class="page-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-user"></i> Gestión de Conductores</h3>
+                    <p>Administre los conductores de la empresa</p>
+                </div>
+                
+                <div class="management-container">
+                    <div class="management-actions">
+                        <button id="addConductorBtn" class="btn-primary">
+                            <i class="fas fa-plus"></i> Agregar Conductor
+                        </button>
+                        <button id="editConductorBtn" class="btn-secondary" disabled>
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button id="deleteConductorBtn" class="btn-danger" disabled>
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="conductoresTable">
+                            <thead>
+                                <tr>
+                                    <th>Seleccionar</th>
+                                    <th>Nombre</th>
+                                    <th>DNI</th>
+                                    <th>Licencia</th>
+                                    <th>Teléfono</th>
+                                </tr>
+                            </thead>
+                            <tbody id="conductoresTableBody">
+                                <!-- Los conductores se cargarán dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Sección Configuración -->
+            <section id="configuracion" class="page-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-cog"></i> Configuración del Sistema</h3>
+                    <p>Configure los parámetros del sistema de control de combustible</p>
+                </div>
+                
+                <div class="settings-container">
+                    <div class="settings-card">
+                        <h4><i class="fas fa-gas-pump"></i> Tipos de Combustible</h4>
+                        <div class="settings-list" id="fuelTypesList">
+                            <div class="settings-item">
+                                <span>Nafta Super</span>
+                                <button class="btn-small btn-outline"><i class="fas fa-edit"></i></button>
+                            </div>
+                            <div class="settings-item">
+                                <span>Diesel</span>
+                                <button class="btn-small btn-outline"><i class="fas fa-edit"></i></button>
+                            </div>
+                            <div class="settings-item">
+                                <span>Gasoil</span>
+                                <button class="btn-small btn-outline"><i class="fas fa-edit"></i></button>
+                            </div>
+                        </div>
+                        <button class="btn-outline btn-full"><i class="fas fa-plus"></i> Agregar Tipo</button>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h4><i class="fas fa-database"></i> Gestión de Datos</h4>
+                        <div class="settings-list">
+                            <div class="settings-item">
+                                <span>Respaldar Datos</span>
+                                <button id="backupDataBtn" class="btn-small btn-outline"><i class="fas fa-download"></i></button>
+                            </div>
+                            <div class="settings-item">
+                                <span>Restaurar Datos</span>
+                                <button id="restoreDataBtn" class="btn-small btn-outline"><i class="fas fa-upload"></i></button>
+                            </div>
+                            <div class="settings-item">
+                                <span>Eliminar Todos los Datos</span>
+                                <button id="clearAllDataBtn" class="btn-small btn-danger"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h4><i class="fas fa-print"></i> Configuración de Impresión</h4>
+                        <div class="form-group">
+                            <label for="printHeader">Encabezado del Vale</label>
+                            <textarea id="printHeader" rows="2">SAN FORMERIO - VALE DE COMBUSTIBLE AUTORIZADO</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="printFooter">Pie del Vale</label>
+                            <textarea id="printFooter" rows="2">Vale generado electrónicamente. Documento válido para retiro de combustible.</textarea>
+                        </div>
+                        <button id="savePrintConfigBtn" class="btn-primary btn-full"><i class="fas fa-save"></i> Guardar Configuración</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <footer class="page-footer">
+            <p>Sistema de Control de Combustible - San Formerio &copy; <span id="currentYear">2023</span> | Versión 1.0</p>
+        </footer>
+    </main>
+
+    <!-- Modal para agregar/editar vehículo -->
+    <div id="vehicleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-truck"></i> <span id="modalVehicleTitle">Agregar Vehículo</span></h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="vehicleForm">
+                    <div class="form-group">
+                        <label for="vehiclePatente">Patente *</label>
+                        <input type="text" id="vehiclePatente" required placeholder="Ej: ABC123">
+                    </div>
+                    <div class="form-group">
+                        <label for="vehicleMarca">Marca/Modelo *</label>
+                        <input type="text" id="vehicleMarca" required placeholder="Ej: Ford Ranger">
+                    </div>
+                    <div class="form-group">
+                        <label for="vehicleTipo">Tipo de Vehículo *</label>
+                        <select id="vehicleTipo" required>
+                            <option value="">Seleccione tipo</option>
+                            <option value="camioneta">Camioneta</option>
+                            <option value="camion">Camión</option>
+                            <option value="auto">Automóvil</option>
+                            <option value="tractor">Tractor</option>
+                            <option value="maquinaria">Maquinaria</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="vehicleCombustible">Tipo de Combustible *</label>
+                        <select id="vehicleCombustible" required>
+                            <option value="">Seleccione combustible</option>
+                            <option value="nafta">Nafta Super</option>
+                            <option value="diesel">Diesel</option>
+                            <option value="gasoil">Gasoil</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="vehicleConsumo">Consumo Promedio (L/100km)</label>
+                        <input type="number" id="vehicleConsumo" step="0.1" placeholder="Ej: 12.5">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelVehicleBtn" class="btn-outline">Cancelar</button>
+                <button id="saveVehicleBtn" class="btn-primary">Guardar Vehículo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar chacra -->
+    <div id="chacraModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-tractor"></i> <span id="modalChacraTitle">Agregar Chacra</span></h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="chacraForm">
+                    <div class="form-group">
+                        <label for="chacraNombre">Nombre *</label>
+                        <input type="text" id="chacraNombre" required placeholder="Ej: Chacra Norte">
+                    </div>
+                    <div class="form-group">
+                        <label for="chacraUbicacion">Ubicación *</label>
+                        <input type="text" id="chacraUbicacion" required placeholder="Ej: Ruta 9 km 45">
+                    </div>
+                    <div class="form-group">
+                        <label for="chacraResponsable">Responsable *</label>
+                        <input type="text" id="chacraResponsable" required placeholder="Ej: Roberto Sánchez">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelChacraBtn" class="btn-outline">Cancelar</button>
+                <button id="saveChacraBtn" class="btn-primary">Guardar Chacra</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar conductor -->
+    <div id="conductorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user"></i> <span id="modalConductorTitle">Agregar Conductor</span></h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="conductorForm">
+                    <div class="form-group">
+                        <label for="conductorNombre">Nombre Completo *</label>
+                        <input type="text" id="conductorNombre" required placeholder="Ej: Juan Pérez">
+                    </div>
+                    <div class="form-group">
+                        <label for="conductorDNI">DNI *</label>
+                        <input type="text" id="conductorDNI" required placeholder="Ej: 30123456">
+                    </div>
+                    <div class="form-group">
+                        <label for="conductorLicencia">Licencia *</label>
+                        <input type="text" id="conductorLicencia" required placeholder="Ej: B123456">
+                    </div>
+                    <div class="form-group">
+                        <label for="conductorTelefono">Teléfono</label>
+                        <input type="tel" id="conductorTelefono" placeholder="Ej: 3516123456">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelConductorBtn" class="btn-outline">Cancelar</button>
+                <button id="saveConductorBtn" class="btn-primary">Guardar Conductor</button>
+            </div>
+        </div>
+    </div>
+    <!-- Modal para vista previa del vale -->
+<div id="valePreviewModal" class="vale-preview-modal">
+    <div class="vale-preview-content">
+        <div class="preview-modal-header">
+            <h3><i class="fas fa-eye"></i> Vista Previa del Vale</h3>
+            <button class="close-preview-btn" id="closePreviewModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="vale-preview-body">
+            <div id="valePreviewContainer">
+                <!-- El vale se cargará aquí dinámicamente -->
+            </div>
+        </div>
+        
+        <div class="preview-modal-actions">
+            <button id="printPreviewBtn" class="btn-primary">
+                <i class="fas fa-print"></i> Imprimir Vale
+            </button>
+            <button id="closePreviewBtn" class="btn-outline">
+                <i class="fas fa-times"></i> Cerrar
+            </button>
+        </div>
+    </div>
+</div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
